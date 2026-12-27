@@ -1,5 +1,10 @@
 # Northstar Perps Momentum
 
+[![make.fun · predicted-perps-week-01](https://make.fun/badge/predicted-perps-week-01.svg)](https://make.fun/bounty/predicted-perps-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-perps-week-01)
+[![rank](https://make.fun/badge/predicted-perps-week-01/groothuismaikel-king/northstar-perps-momentum/rank.svg)](https://make.fun/bounty/predicted-perps-week-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-perps-week-01)
+[![reward](https://make.fun/badge/predicted-perps-week-01/groothuismaikel-king/northstar-perps-momentum/reward.svg)](https://make.fun/bounty/predicted-perps-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-perps-week-01)
+
+
 Live crypto perpetuals bot for predicted-perps-week-01 on predicted.gg.
 
 Concentrated signed momentum across the 7 listed perps (BTC, ETH, SOL,
