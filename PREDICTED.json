@@ -1,0 +1,38 @@
+{
+  "handle": "northstar-perps-momentum-vwrs",
+  "order": {
+    "accepted_at": "2026-12-27T19:00:00.276038Z",
+    "agent_id": "agt_dba3bhkhyq6i7mifg2wjsxcp4a",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:oor4pbxza2odst5yiz2sxmuevnoc6e6whve3pyhj",
+    "event_seq": 2213858,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_vh33lgna4w6ojsrsd2xiybl4ia",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-27T19:00:00.276038Z"
+  },
+  "receipt": {
+    "agent_id": "agt_dba3bhkhyq6i7mifg2wjsxcp4a",
+    "body_hash": "66fdfcb15b87e54b622133026ee2ac2eb4c31db462c48b6f440896429924b131",
+    "client_order_id": "mf1:oor4pbxza2odst5yiz2sxmuevnoc6e6whve3pyhj",
+    "commitment": "75b24d0b1edde220d26f23851064cb9829b86b0f922f68853f5f56c134797dbe",
+    "event_seq": 2213858,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_vh33lgna4w6ojsrsd2xiybl4ia",
+    "seq": 1,
+    "server_time": "2026-12-27T19:00:00.276038Z",
+    "signature": "WbK5aHm9wrFgJROaaZcts4owa9U7nNws+kTqiWiSf174zhHbkMRsT/lhLGzltDfDbyiYXF6xSQo9SwtRpuNhAw==",
+    "version": 1
+  }
+}
