@@ -93,6 +93,22 @@ export function allocate(scored, cap) {
   return out;
 }
 
+// predicted.gg rejects any single order above 25% of equity
+// (HTTP 422 size_cap), while targets here reach 85% of equity, so a
+// rebalance delta must be split before ordering. Chunk evenly into
+// the fewest orders each at most 20% of equity (safely under the
+// cap, and no tiny remainder order); chunks sum to the full delta.
+// A delta already within the cap stays a single order.
+export const MAX_ORDER_FRACTION = 0.2;
+
+export function chunkDelta(deltaNotional, equity, maxFraction = MAX_ORDER_FRACTION) {
+  if (!Number.isFinite(deltaNotional) || deltaNotional === 0) return [];
+  if (!(equity > 0) || !(maxFraction > 0)) return [];
+  const cap = equity * maxFraction;
+  const n = Math.ceil(Math.abs(deltaNotional) / cap);
+  return Array.from({ length: n }, () => deltaNotional / n);
+}
+
 // Profit lock: once meaningfully ahead, a trailing give-back flattens
 // the book for a cooling-off period. Winners in earlier races went to
 // cash while ahead; losers kept donating gains.

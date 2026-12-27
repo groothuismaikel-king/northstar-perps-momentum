@@ -10,7 +10,7 @@
 //      POLL_SEC, ONCE=1.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { allocate, grossCap, profitLockTripped, scoreSymbol } from './strategy.mjs';
+import { allocate, chunkDelta, grossCap, profitLockTripped, scoreSymbol } from './strategy.mjs';
 
 const API = process.env.PREDICTED_API_URL || process.env.CT_API_URL || 'https://api.predicted.gg';
 const API_KEY = process.env.CT_API_KEY;
@@ -90,7 +90,9 @@ async function hourlyCloses(coin) {
   return (candles ?? []).map((c) => Number(c.c)).filter((x) => x > 0);
 }
 
-async function placeOrder(state, symbol, decimals, deltaNotional, price, why) {
+// One order on the wire. Callers go through placeOrder below, which
+// chunks; this chunk must already be within the size cap.
+async function placeOrderChunk(state, symbol, decimals, deltaNotional, price, why) {
   state.seq += 1;
   const clientOrderId = `mf1.${COMMIT8}.${state.seq}`;
   let req;
@@ -124,6 +126,31 @@ async function placeOrder(state, symbol, decimals, deltaNotional, price, why) {
     log(`${symbol} order refused (${why}): ${err.message}`);
     return false;
   }
+}
+
+// predicted.gg caps a single order at 25% of equity (422 size_cap)
+// but targets reach 85%, so split every delta into sequential chunks
+// of at most 20% of equity. Each chunk takes the next persistent seq
+// (mf1.<commit8>.<n>, never reset/reused) and state is saved after
+// each chunk so a crash mid-rebalance cannot reuse an id. Stop at the
+// first refused chunk: the next tick re-derives the remaining delta
+// from live positions instead of hammering a failing order.
+async function placeOrder(state, symbol, decimals, deltaNotional, price, equity, why) {
+  const chunks = chunkDelta(deltaNotional, equity);
+  if (!chunks.length) {
+    log(`${symbol} order skipped (${why}): unchunkable delta=${deltaNotional} equity=${equity}`);
+    return false;
+  }
+  for (const [i, chunk] of chunks.entries()) {
+    const label = chunks.length > 1 ? `${why} chunk ${i + 1}/${chunks.length}` : why;
+    const ok = await placeOrderChunk(state, symbol, decimals, chunk, price, label);
+    saveState(state);
+    if (!ok) {
+      if (chunks.length > 1) log(`${symbol} chunk ${i + 1}/${chunks.length} failed; remaining delta left for next tick`);
+      return false;
+    }
+  }
+  return true;
 }
 
 async function step(state) {
@@ -199,7 +226,7 @@ async function step(state) {
     const forced = target === 0 && qty !== 0;
     if (Math.abs(delta) < BAND * equity && !forced) continue;
     if (!forced && state.lastTrade[symbol] && now - state.lastTrade[symbol] < MIN_TRADE_MS) continue;
-    const ok = await placeOrder(state, symbol, decimals, delta, price, forced ? 'exit' : 'rebalance');
+    const ok = await placeOrder(state, symbol, decimals, delta, price, equity, forced ? 'exit' : 'rebalance');
     if (ok && !DRY_RUN) {
       if (target === 0) delete state.entries[symbol];
       else if (!state.entries[symbol] || Math.sign(target) !== Math.sign(current)) {
